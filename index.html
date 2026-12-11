@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Student Study Assistant — Interactive Prototype</title>
+<style>
+:root{--navy:#101a3a;--blue:#5268e8;--purple:#8257d9;--bg:#f4f6ff;--ink:#18213d;--muted:#77809a}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#e9edff,#f8f6ff);font-family:Inter,Arial,sans-serif;color:var(--ink);min-height:100vh;display:grid;place-items:center;padding:22px}
+.phone{width:min(390px,100%);min-height:780px;background:#fff;border-radius:34px;box-shadow:0 24px 70px #26346b30;overflow:hidden;position:relative;border:8px solid #17213d}
+.status{height:28px;background:#fff;padding:6px 20px;font-size:11px;color:#65708c;display:flex;justify-content:space-between}
+header{padding:18px 22px 14px;background:linear-gradient(120deg,#5369e9,#8358d9);color:white}
+.brand{font-size:12px;letter-spacing:1.4px;opacity:.9;font-weight:700}.greeting{font-size:23px;font-weight:800;margin:12px 0 4px}.sub{font-size:12px;opacity:.9}
+main{padding:20px 20px 92px;min-height:610px;background:#fbfcff}
+.screen{display:none;animation:fade .28s ease}.screen.active{display:block}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+h2{font-size:20px;margin:0 0 6px}.muted{color:var(--muted);font-size:12px;line-height:1.5}
+.card{background:white;border:1px solid #edf0fb;border-radius:18px;padding:16px;margin:14px 0;box-shadow:0 7px 20px #25366b0a}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.pill{font-size:10px;background:#eef0ff;color:#5364d8;padding:6px 10px;border-radius:30px;font-weight:700}
+.btn{border:0;border-radius:13px;padding:12px 15px;background:linear-gradient(110deg,#5369e9,#8058d9);color:white;font-weight:700;cursor:pointer;transition:.2s;box-shadow:0 6px 14px #5968d633}
+.btn:active{transform:scale(.97)}.btn.secondary{background:#eef0ff;color:#4d5fd0;box-shadow:none}.btn.full{width:100%;margin-top:12px}
+input,textarea,select{width:100%;border:1px solid #e3e7f5;border-radius:12px;padding:12px;font:inherit;font-size:13px;margin-top:8px;outline:none}textarea{height:88px;resize:vertical}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tile{padding:14px;border-radius:15px;background:#f2f4ff;border:1px solid #e8ebff;cursor:pointer}.tile b{display:block;font-size:13px;margin:7px 0 3px}.tile small{font-size:10px;color:var(--muted)}
+.icon{font-size:22px}.task{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #f0f1f8;font-size:12px}.task input{width:auto;margin:0}
+.chat{background:#f0f2ff;border-radius:14px;padding:12px;font-size:12px;line-height:1.5;margin:10px 0}.chat.answer{background:#f4f0ff}
+nav{position:absolute;bottom:0;left:0;right:0;background:white;border-top:1px solid #edf0f7;display:flex;justify-content:space-around;padding:12px 4px 15px}
+nav button{border:0;background:none;color:#9299ad;font-size:10px;cursor:pointer}nav button.active{color:#5368e8;font-weight:800}nav span{display:block;font-size:18px;margin-bottom:3px}
+.back{border:0;background:none;color:#5b69d8;font-weight:700;padding:0 0 15px;cursor:pointer}
+.toast{position:absolute;bottom:75px;left:20px;right:20px;background:#18213d;color:#fff;padding:12px;border-radius:12px;text-align:center;font-size:12px;display:none}
+</style></head>
+<body>
+<div class="phone">
+<div class="status"><span>9:41</span><span>● ● ●　▰</span></div>
+<header><div class="brand">✦ STUDYSPARK AI</div><div class="greeting" id="greeting">Learn smarter, every day.</div><div class="sub">Your personal study companion</div></header>
+<main>
+<section class="screen active" id="home">
+<h2>Welcome back! 👋</h2><p class="muted">What would you like to work on today?</p>
+<div class="card"><div class="row"><div><b>Today's progress</b><p class="muted">Keep your learning streak going.</p></div><span class="pill">2 of 4 tasks</span></div><div style="height:8px;background:#edf0ff;border-radius:8px;margin-top:12px"><div style="height:8px;width:50%;background:linear-gradient(90deg,#5369e9,#8257d9);border-radius:8px"></div></div></div>
+<div class="grid">
+<div class="tile" onclick="show('ask')"><span class="icon">💬</span><b>Ask AI</b><small>Get simple explanations</small></div>
+<div class="tile" onclick="show('planner')"><span class="icon">🗓️</span><b>Study Planner</b><small>Organise your day</small></div>
+<div class="tile" onclick="show('subjects')"><span class="icon">📚</span><b>Subjects</b><small>Explore your topics</small></div>
+<div class="tile" onclick="show('saved')"><span class="icon">🔖</span><b>Saved</b><small>Review your doubts</small></div>
+</div>
+<div class="card"><div class="row"><b>Continue learning</b><span class="pill">Recommended</span></div><p class="muted">Java Basics · Introduction to OOP</p><button class="btn secondary" onclick="show('subjects')">Explore subject →</button></div>
+</section>
+<section class="screen" id="subjects"><button class="back" onclick="show('home')">← Back</button><h2>Your subjects</h2><p class="muted">Choose a subject to explore learning topics.</p>
+<div class="card" onclick="subject('Java Programming')">☕ <b> Java Programming</b><p class="muted">OOP, classes, objects and basics</p></div>
+<div class="card" onclick="subject('Python Basics')">🐍 <b> Python Basics</b><p class="muted">Variables, loops and functions</p></div>
+<div class="card" onclick="subject('Artificial Intelligence')">🤖 <b> Artificial Intelligence</b><p class="muted">AI concepts and applications</p></div>
+<div class="card" onclick="subject('Database Management')">🗄️ <b> Database Management</b><p class="muted">SQL and database concepts</p></div>
+</section>
+<section class="screen" id="ask"><button class="back" onclick="show('home')">← Back</button><h2>AI Doubt Solver</h2><p class="muted">Ask a question and get a beginner-friendly explanation.</p>
+<div class="chat"><b>StudySpark AI</b><br>Hello! Ask me anything about your subjects.</div>
+<textarea id="question" placeholder="Example: What is object-oriented programming?"></textarea>
+<button class="btn full" onclick="answer()">Ask StudySpark ✦</button><div id="answerBox"></div>
+<button class="btn secondary full" onclick="saveQuestion()">🔖 Save this question</button>
+</section>
+<section class="screen" id="planner"><button class="back" onclick="show('home')">← Back</button><h2>Study Planner</h2><p class="muted">Add tasks and mark them complete.</p>
+<div class="card"><input id="taskInput" placeholder="Enter a study task"><button class="btn full" onclick="addTask()">+ Add task</button></div><div class="card" id="taskList"><div class="task"><input type="checkbox"> Revise Java basics</div><div class="task"><input type="checkbox"> Read AI introduction</div></div>
+</section>
+<section class="screen" id="saved"><button class="back" onclick="show('home')">← Back</button><h2>Saved questions</h2><p class="muted">Your bookmarked doubts appear here.</p><div id="savedList" class="card">No saved questions yet. Save a question from AI Doubt Solver.</div></section>
+<section class="screen" id="feedback"><button class="back" onclick="show('home')">← Back</button><h2>Share feedback</h2><p class="muted">Help us improve the learning experience.</p><div class="card"><label class="muted">How was the prototype?</label><select id="rating"><option>Excellent</option><option>Good</option><option>Average</option><option>Needs improvement</option></select><textarea id="feedbackText" placeholder="What did you like? What can be improved?"></textarea><button class="btn full" onclick="sendFeedback()">Submit feedback</button></div></section>
+</main>
+<nav>
+<button class="active" data-screen="home" onclick="show('home')"><span>⌂</span>Home</button>
+<button data-screen="subjects" onclick="show('subjects')"><span>▤</span>Subjects</button>
+<button data-screen="ask" onclick="show('ask')"><span>✦</span>Ask AI</button>
+<button data-screen="planner" onclick="show('planner')"><span>☷</span>Planner</button>
+<button data-screen="feedback" onclick="show('feedback')"><span>♡</span>Feedback</button>
+</nav><div class="toast" id="toast"></div>
+</div>
+<script>
+let saved=[];
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===id));}
+function subject(name){document.getElementById('question').value='Explain '+name+' in simple words.';show('ask');}
+function answer(){let q=document.getElementById('question').value.trim();if(!q){notify('Please enter a question first.');return;}let box=document.getElementById('answerBox');box.innerHTML='<div class="chat answer"><b>StudySpark AI · Sample response</b><br>Great question! This interactive prototype demonstrates the answer flow. In the final app, AI will provide a clear explanation, examples and a short summary for: <b>'+escapeHtml(q)+'</b></div>'; }
+function saveQuestion(){let q=document.getElementById('question').value.trim();if(!q){notify('Enter a question to save.');return;}saved.push(q);document.getElementById('savedList').innerHTML=saved.map(x=>'<div class="task">🔖 '+escapeHtml(x)+'</div>').join('');notify('Question saved!');}
+function addTask(){let v=document.getElementById('taskInput').value.trim();if(!v){notify('Type a task first.');return;}let d=document.createElement('div');d.className='task';d.innerHTML='<input type="checkbox"><span></span>';d.querySelector('span').textContent=v;document.getElementById('taskList').appendChild(d);document.getElementById('taskInput').value='';notify('Task added!');}
+function sendFeedback(){notify('Thank you! Your feedback has been recorded in this demo.');document.getElementById('feedbackText').value='';}
+function notify(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2200);}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+</script></body></html>
